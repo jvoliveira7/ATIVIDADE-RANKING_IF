@@ -12,8 +12,7 @@ import '../controllers/pessoa_viewmodel.dart';
 import '../widgets/campos_pessoa.dart';
 import '../widgets/medalha_nivel_lenda.dart';
 
-/// Detalhes de uma pessoa (item 14.7), com atalhos para avaliar (item 14.10),
-/// alterar (item 14.8) e remover (item 14.9).
+
 class PessoaDetalhesView extends StatefulWidget {
   final String pessoaId;
 

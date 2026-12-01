@@ -6,6 +6,7 @@ import '../../core/di/dependency_injection.dart';
 import '../../core/routes/app_routes_constants.dart';
 import '../../core/theme/theme_controller.dart';
 import '../controllers/auth_viewmodel.dart';
+import 'foto_perfil.dart';
 
 /// Menu lateral da área autenticada (item 24): pessoas, os dois rankings,
 /// sobre, alternância de tema e logout.
@@ -111,7 +112,7 @@ class AppDrawer extends StatelessWidget {
 }
 
 /// Cabeçalho com os dados do usuário autenticado, para deixar visível de quem
-/// é a sessão em uso.
+/// é a sessão em uso
 class _CabecalhoDrawer extends StatelessWidget {
   const _CabecalhoDrawer();
 
@@ -137,18 +138,16 @@ class _CabecalhoDrawer extends StatelessWidget {
           children: [
             Row(
               children: [
-                CircleAvatar(
-                  radius: 24,
-                  backgroundColor: colorScheme.onPrimary.withValues(alpha: 0.15),
-                  backgroundImage: usuario?.foto != null
-                      ? NetworkImage(usuario!.foto!)
-                      : null,
-                  child: usuario?.foto == null
-                      ? Icon(
-                          Icons.emoji_events_rounded,
-                          color: colorScheme.secondary,
-                        )
-                      : null,
+                FotoPerfil(
+                  fotoUrl: usuario?.foto,
+                  nome: usuario?.nome ?? '',
+                  raio: 24,
+                  corFundo: colorScheme.onPrimary.withValues(alpha: 0.15),
+                  corTexto: colorScheme.onPrimary,
+                  fallback: Icon(
+                    Icons.emoji_events_rounded,
+                    color: colorScheme.secondary,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

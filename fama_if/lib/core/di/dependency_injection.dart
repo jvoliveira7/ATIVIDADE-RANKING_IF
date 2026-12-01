@@ -3,7 +3,9 @@ import 'package:uuid/uuid.dart';
 
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../data/repositories/avaliacao_repository_impl.dart';
+import '../../data/repositories/foto_perfil_repository_impl.dart';
 import '../../data/repositories/i_auth_repository.dart';
+import '../../data/repositories/i_foto_perfil_repository.dart';
 import '../../data/repositories/i_avaliacao_repository.dart';
 import '../../data/repositories/i_pessoa_repository.dart';
 import '../../data/repositories/i_preference_repository.dart';
@@ -87,6 +89,7 @@ void _registrarRepositories() {
   injector.addSingleton<IUsuarioRepository>(UsuarioRepositoryImpl.new);
   injector.addSingleton<IRankingRepository>(RankingRepositoryImpl.new);
   injector.addSingleton<IPreferenceRepository>(PreferenceRepositoryImpl.new);
+  injector.addSingleton<IFotoPerfilRepository>(FotoPerfilRepositoryImpl.new);
 }
 
 /// Item 4.3.

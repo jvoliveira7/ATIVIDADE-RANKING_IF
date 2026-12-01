@@ -1,4 +1,5 @@
 import '../../data/repositories/i_auth_repository.dart';
+import '../../data/repositories/i_foto_perfil_repository.dart';
 import '../../domain/facades/i_auth_facade.dart';
 import 'auth_commands_viewmodel.dart';
 import 'auth_state_viewmodel.dart';
@@ -13,6 +14,7 @@ class AuthViewModel {
   factory AuthViewModel({
     required IAuthFacade facade,
     required IAuthRepository repository,
+    required IFotoPerfilRepository fotoRepository,
   }) {
     final state = AuthState();
     return AuthViewModel._(
@@ -21,6 +23,7 @@ class AuthViewModel {
         state: state,
         facade: facade,
         repository: repository,
+        fotoRepository: fotoRepository,
       ),
     );
   }

@@ -1,9 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:signals_flutter/signals_flutter.dart';
 
 import '../../core/failure/failure.dart';
 import '../../core/patterns/command.dart';
 import '../../core/typedefs/types_defs.dart';
 import '../../data/repositories/i_auth_repository.dart';
+import '../../data/repositories/i_foto_perfil_repository.dart';
 import '../../domain/facades/i_auth_facade.dart';
 import '../commands/auth_commands.dart';
 import 'auth_state_viewmodel.dart';
@@ -13,6 +16,10 @@ import 'auth_state_viewmodel.dart';
 class AuthCommandsViewModel {
   final AuthState state;
   final IAuthRepository _repository;
+  final IFotoPerfilRepository _fotoRepository;
+
+  /// uid cuja foto local já foi carregada, para não reler a cada evento.
+  String? _uidFotoCarregada;
 
   late final LoginCommand loginCommand;
   late final LoginGoogleCommand loginGoogleCommand;
@@ -25,7 +32,9 @@ class AuthCommandsViewModel {
     required this.state,
     required IAuthFacade facade,
     required IAuthRepository repository,
-  }) : _repository = repository {
+    required IFotoPerfilRepository fotoRepository,
+  })  : _repository = repository,
+        _fotoRepository = fotoRepository {
     loginCommand = LoginCommand(facade);
     loginGoogleCommand = LoginGoogleCommand(facade);
     criarContaCommand = CriarContaCommand(facade);
@@ -88,6 +97,27 @@ class AuthCommandsViewModel {
     await completarPerfilCommand.executeWith(params);
   }
 
+  /// Foto local do usuário logado, lida do aparelho.
+  Future<void> carregarFotoLocal(String uid) async {
+    final bytes = await _fotoRepository.ler(uid);
+    // Se a sessão trocou enquanto lia, descarta o resultado.
+    if (state.usuario.value?.uid == uid) state.fotoLocal.value = bytes;
+  }
+
+  Future<void> definirFotoLocal(Uint8List bytes) async {
+    final uid = state.usuario.value?.uid;
+    if (uid == null) return;
+    await _fotoRepository.salvar(uid, bytes);
+    state.fotoLocal.value = bytes;
+  }
+
+  Future<void> removerFotoLocal() async {
+    final uid = state.usuario.value?.uid;
+    if (uid == null) return;
+    await _fotoRepository.remover(uid);
+    state.fotoLocal.value = null;
+  }
+
   // ---------------------------------------------------------------------
   // Observadores
   // ---------------------------------------------------------------------
@@ -99,8 +129,15 @@ class AuthCommandsViewModel {
       final usuarioFirebase = _repository.usuarioAtualSignal.value;
 
       if (usuarioFirebase == null) {
+        _uidFotoCarregada = null;
         state.definirNaoAutenticado();
         return;
+      }
+
+      // Carrega a foto local uma vez por usuário que entra.
+      if (_uidFotoCarregada != usuarioFirebase.uid) {
+        _uidFotoCarregada = usuarioFirebase.uid;
+        carregarFotoLocal(usuarioFirebase.uid);
       }
 
       // O Firebase não conhece o `pessoaId`, que vem do perfil no Firestore.

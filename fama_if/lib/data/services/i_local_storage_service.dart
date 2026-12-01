@@ -13,4 +13,10 @@ abstract interface class ILocalStorageService {
   Future<void> salvarCacheUsuario(Usuario usuario);
   Future<Usuario?> lerCacheUsuario();
   Future<void> limparCacheUsuario();
+
+  /// Foto de perfil escolhida no próprio aparelho (só contas criadas no app).
+  /// Guardada como texto base64, uma por uid.
+  Future<void> salvarFotoPerfil(String uid, String base64);
+  Future<String?> lerFotoPerfil(String uid);
+  Future<void> removerFotoPerfil(String uid);
 }

@@ -9,10 +9,16 @@ import '../functions/ui_functions.dart';
 import '../widgets/album_date_picker.dart';
 import '../widgets/aviso_erro.dart';
 import '../widgets/campos_pessoa.dart';
-import '../widgets/foto_perfil.dart';
+import '../widgets/foto_perfil_usuario.dart';
 import '../widgets/input_text_field.dart';
 
-
+/// Completar perfil: cria a pessoa que representa o usuário autenticado e
+/// grava o vínculo entre os dois (item 5).
+///
+/// Sem esse vínculo o sistema não teria como saber quem é quem e a proibição
+/// de autoavaliação (itens 9 e 14.12) ficaria sem base. Vale para as duas
+/// formas de login, já que o Google devolve apenas nome, e-mail e foto —
+/// nunca curso, turma ou data de nascimento.
 class CompletarPerfilView extends StatefulWidget {
   const CompletarPerfilView({super.key});
 
@@ -52,7 +58,7 @@ class _CompletarPerfilViewState extends State<CompletarPerfilView> {
       return;
     }
 
-    // `redirect` do go_router libera a área principal
+    // Concluído o perfil, o `redirect` do go_router libera a área principal.
     await _viewModel.commands.completarPerfil((
       apelido: _apelidoController.text.trim(),
       curso: _curso,
@@ -84,12 +90,8 @@ class _CompletarPerfilViewState extends State<CompletarPerfilView> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              Center(
-                child: FotoPerfil(
-                  fotoUrl: usuario?.foto,
-                  nome: usuario?.nome ?? '',
-                  raio: 44,
-                ),
+              const Center(
+                child: FotoPerfilUsuario(raio: 44, editavel: true),
               ),
               const SizedBox(height: 16),
               SecaoTitulo(
@@ -140,9 +142,6 @@ class _CompletarPerfilViewState extends State<CompletarPerfilView> {
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-
-
-
                     : const Icon(Icons.check_rounded),
                 label: const Text('Entrar no PiramidGame'),
               ),

@@ -9,6 +9,7 @@ import 'i_local_storage_service.dart';
 final class SharedPrefLocalStorageService implements ILocalStorageService {
   static const String _chaveTema = 'preferencias.tema_escuro';
   static const String _chaveUsuario = 'sessao.cache_usuario';
+  static const String _prefixoFoto = 'perfil.foto_local.';
 
   @override
   Future<void> salvarTemaEscuro(bool escuro) async {
@@ -65,5 +66,23 @@ final class SharedPrefLocalStorageService implements ILocalStorageService {
   Future<void> limparCacheUsuario() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_chaveUsuario);
+  }
+
+  @override
+  Future<void> salvarFotoPerfil(String uid, String base64) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('$_prefixoFoto$uid', base64);
+  }
+
+  @override
+  Future<String?> lerFotoPerfil(String uid) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('$_prefixoFoto$uid');
+  }
+
+  @override
+  Future<void> removerFotoPerfil(String uid) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('$_prefixoFoto$uid');
   }
 }

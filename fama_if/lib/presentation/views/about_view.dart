@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/routes/app_routes_constants.dart';
 import '../../core/theme/app_theme.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/foto_perfil_appbar.dart';
 
 /// Tela "Sobre o App" (item 20): explica objetivo, contexto, critérios,
 /// cálculo do Nível Lenda, os dois rankings e a infraestrutura usada.
@@ -12,7 +13,10 @@ class AboutView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Sobre o app')),
+      appBar: AppBar(
+        title: const Text('Sobre o app'),
+        actions: const [FotoPerfilAppBar()],
+      ),
       drawer: const AppDrawer(rotaAtual: AppRouteNames.sobre),
       body: ListView(
         padding: const EdgeInsets.all(20),

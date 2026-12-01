@@ -1,15 +1,20 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
-/// Foto de perfil do usuário autenticado.
+/// Avatar de perfil.
 ///
-/// Mostra a foto que o Google já entrega no login (`photoURL`, guardada em
-/// `Usuario.foto`). Não existe troca de foto: o app só exibe a que veio da
-/// conta Google, então não precisa de Firebase Storage (que é pago).
+/// Ordem de prioridade: foto local ([fotoBytes], escolhida no aparelho por
+/// contas criadas no app) > foto do Google ([fotoUrl], o `photoURL` guardado
+/// em `Usuario.foto`) > iniciais do nome (ou [fallback], se o nome estiver
+/// vazio). Se a imagem falhar ao carregar, também cai nas iniciais.
 ///
-/// Quando não há foto (login por e-mail e senha) ou o carregamento falha,
-/// mostra as iniciais do nome — ou [fallback], se o nome estiver vazio.
-class FotoPerfil extends StatefulWidget {
+/// Nada é enviado para a nuvem: não usa Firebase Storage (que é pago).
+class FotoPerfil extends StatelessWidget {
   final String? fotoUrl;
+
+  /// Foto escolhida no aparelho. Tem prioridade sobre [fotoUrl].
+  final Uint8List? fotoBytes;
   final String nome;
   final double raio;
   final Color? corFundo;
@@ -19,6 +24,7 @@ class FotoPerfil extends StatefulWidget {
   const FotoPerfil({
     super.key,
     required this.fotoUrl,
+    this.fotoBytes,
     required this.nome,
     this.raio = 24,
     this.corFundo,
@@ -26,75 +32,58 @@ class FotoPerfil extends StatefulWidget {
     this.fallback,
   });
 
-  @override
-  State<FotoPerfil> createState() => _FotoPerfilState();
-}
-
-class _FotoPerfilState extends State<FotoPerfil> {
-  bool _falhou = false;
-
-  @override
-  void didUpdateWidget(covariant FotoPerfil antigo) {
-    super.didUpdateWidget(antigo);
-    // Foto nova (outro login): tenta carregar de novo.
-    if (antigo.fotoUrl != widget.fotoUrl) _falhou = false;
-  }
-
-  /// O Google devolve a foto em 96px (`...=s96-c`); pede um tamanho maior
-  /// para não ficar borrada em telas de alta densidade.
-  String? get _url {
-    final url = widget.fotoUrl;
-    if (url == null || url.isEmpty) return null;
-    final tamanho = (widget.raio * 4).round();
-    return url.replaceFirst(RegExp(r'=s\d+-c$'), '=s$tamanho-c');
-  }
-
   String get _iniciais {
-    final partes = widget.nome
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((p) => p.isNotEmpty)
-        .toList();
+    final partes =
+        nome.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
     if (partes.isEmpty) return '';
     if (partes.length == 1) return partes.first[0].toUpperCase();
     return (partes.first[0] + partes.last[0]).toUpperCase();
   }
 
-  void _aoFalhar() {
-    // Adia para depois do frame: o callback pode disparar durante o build.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _falhou = true);
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final url = _url;
-    final temFoto = url != null && !_falhou;
-    final corTexto = widget.corTexto ?? colorScheme.onPrimaryContainer;
+    final cor = corTexto ?? colorScheme.onPrimaryContainer;
 
-    Widget? conteudo;
-    if (!temFoto) {
-      conteudo = _iniciais.isNotEmpty
-          ? Text(
-              _iniciais,
-              style: TextStyle(
-                color: corTexto,
-                fontWeight: FontWeight.w600,
-                fontSize: widget.raio * 0.8,
-              ),
-            )
-          : (widget.fallback ??
-              Icon(Icons.person_rounded, color: corTexto, size: widget.raio));
+    // Mostrado quando não há foto ou ela não carrega.
+    final alternativo = _iniciais.isNotEmpty
+        ? Text(
+            _iniciais,
+            style: TextStyle(
+              color: cor,
+              fontWeight: FontWeight.w600,
+              fontSize: raio * 0.8,
+            ),
+          )
+        : (fallback ?? Icon(Icons.person_rounded, color: cor, size: raio));
+
+    final url = fotoUrl;
+    final bytes = fotoBytes;
+    final dobro = raio * 2;
+
+    Widget? imagem;
+    if (bytes != null && bytes.isNotEmpty) {
+      imagem = Image.memory(
+        bytes,
+        width: dobro,
+        height: dobro,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => alternativo,
+      );
+    } else if (url != null && url.isNotEmpty) {
+      imagem = Image.network(
+        url,
+        width: dobro,
+        height: dobro,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => alternativo,
+      );
     }
 
     return CircleAvatar(
-      radius: widget.raio,
-      backgroundColor: widget.corFundo ?? colorScheme.primaryContainer,
-      backgroundImage: temFoto ? NetworkImage(url) : null,
-      onBackgroundImageError: temFoto ? (_, _) => _aoFalhar() : null,
-      child: conteudo,
+      radius: raio,
+      backgroundColor: corFundo ?? colorScheme.primaryContainer,
+      child: imagem == null ? alternativo : ClipOval(child: imagem),
     );
   }
 }

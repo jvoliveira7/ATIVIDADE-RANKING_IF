@@ -14,6 +14,13 @@ analyzer:
   # e seus imports relativos não resolvem mais — ver legado_parte1/README.md.
   exclude:
     - legado_parte1/**
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
 
 linter:
   # The lint rules applied to this project can be customized in the

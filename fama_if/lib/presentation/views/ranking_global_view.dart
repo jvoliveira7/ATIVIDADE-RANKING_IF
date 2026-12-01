@@ -6,6 +6,7 @@ import '../../core/di/dependency_injection.dart';
 import '../../core/routes/app_routes_constants.dart';
 import '../controllers/ranking_viewmodel.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/foto_perfil_appbar.dart';
 import '../widgets/lista_ranking.dart';
 
 /// Ranking global (item 13): responde "na opinião dos usuários do app, quem
@@ -36,6 +37,7 @@ class _RankingGlobalViewState extends State<RankingGlobalView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Ranking global'),
+        actions: const [FotoPerfilAppBar()],
         bottom: const _Legenda(texto: 'Na opinião do campus'),
       ),
       drawer: const AppDrawer(rotaAtual: AppRouteNames.rankingGlobal),

@@ -6,6 +6,7 @@ import '../../core/di/dependency_injection.dart';
 import '../../core/routes/app_routes_constants.dart';
 import '../controllers/ranking_viewmodel.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/foto_perfil_appbar.dart';
 import '../widgets/lista_ranking.dart';
 
 /// Ranking pessoal (item 12): responde "na minha opinião, quem tem o maior
@@ -33,6 +34,7 @@ class _RankingPessoalViewState extends State<RankingPessoalView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Ranking pessoal'),
+        actions: const [FotoPerfilAppBar()],
         bottom: const _Legenda(texto: 'Na minha opinião'),
       ),
       drawer: const AppDrawer(rotaAtual: AppRouteNames.rankingPessoal),

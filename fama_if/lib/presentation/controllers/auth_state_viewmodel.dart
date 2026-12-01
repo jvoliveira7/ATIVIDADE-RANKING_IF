@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:signals_flutter/signals_flutter.dart';
 
 import '../../domain/models/usuario.dart';
@@ -18,6 +20,10 @@ class AuthState {
   final mensagem = signal<String?>(null);
   final carregando = signal<bool>(false);
 
+  /// Foto escolhida no aparelho (só contas criadas no app). Tem prioridade
+  /// sobre `Usuario.foto` na hora de desenhar o avatar.
+  final fotoLocal = signal<Uint8List?>(null);
+
   bool get autenticado => status.value == AuthStatus.autenticado;
 
   /// Usuário logado que ainda não tem uma pessoa vinculada. Acontece no
@@ -37,6 +43,7 @@ class AuthState {
 
   void definirNaoAutenticado({String? msg}) {
     usuario.value = null;
+    fotoLocal.value = null;
     status.value = AuthStatus.naoAutenticado;
     if (msg != null) mensagem.value = msg;
   }

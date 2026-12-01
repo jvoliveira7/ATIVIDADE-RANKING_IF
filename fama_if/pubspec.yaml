@@ -43,6 +43,9 @@ dependencies:
   # Autenticação com conta Google, integrada ao Firebase Auth
   google_sign_in: ^7.2.0
 
+  # Escolher a foto de perfil local (galeria / seletor de arquivos)
+  image_picker: ^1.1.2
+
   # Armazenamento local auxiliar: tema, cache de sessão (nunca dados principais)
   shared_preferences: ^2.5.5
 

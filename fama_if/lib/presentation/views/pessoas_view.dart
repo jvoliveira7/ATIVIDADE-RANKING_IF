@@ -6,6 +6,7 @@ import '../../core/di/dependency_injection.dart';
 import '../../core/routes/app_routes_constants.dart';
 import '../controllers/pessoa_viewmodel.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/foto_perfil_appbar.dart';
 import '../widgets/pessoa_card.dart';
 
 /// Lista as pessoas cadastradas (item 14.6). É a tela inicial da área
@@ -33,7 +34,10 @@ class _PessoasViewState extends State<PessoasView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pessoas do campus')),
+      appBar: AppBar(
+        title: const Text('Pessoas do campus'),
+        actions: const [FotoPerfilAppBar()],
+      ),
       drawer: const AppDrawer(rotaAtual: AppRouteNames.pessoas),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.pushNamed(AppRouteNames.pessoaForm),
